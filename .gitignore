@@ -7,3 +7,5 @@ __pycache__/
 *.pyc
 .DS_Store
 .env
+server/aquatrace.db
+data/prototype/synthetic/

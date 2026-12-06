@@ -1,0 +1,103 @@
+{
+  "provenance": {
+    "source": "synthetic_simulation_only",
+    "disclaimer": "Synthetic held-out evaluation only; NOT measured hardware performance.",
+    "seed": 42,
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "generated_at_utc": "2026-12-06T10:51:31.614712+00:00",
+    "calibration_a": {
+      "calibration_id": "CAL-SIM-VALVE-A-001",
+      "configuration_id": "VALVE-A",
+      "source": "synthetic",
+      "model_type": "linear_3_chamber",
+      "area_cm2": {
+        "W1": 150.0,
+        "W2": 150.0,
+        "W3": 150.0
+      },
+      "G12_cm2_s": 11.95,
+      "G23_cm2_s": 7.0824,
+      "calibration_runs": [
+        "CAL-VALVE-A-1",
+        "CAL-VALVE-A-2"
+      ],
+      "validation_runs": [],
+      "training_rmse_cm": 0.1206,
+      "validation_rmse_cm": null,
+      "identifiable": true,
+      "created_at_utc": "2026-12-06T10:46:46.247738+00:00",
+      "diagnostics": {
+        "jacobian_singular_values": [
+          6.508,
+          3.9727
+        ],
+        "condition_number": 1.638,
+        "multistart_g12_spread": 0.4194,
+        "multistart_g23_spread": 0.0261
+      }
+    },
+    "calibration_b": {
+      "calibration_id": "CAL-SIM-VALVE-B-001",
+      "configuration_id": "VALVE-B",
+      "source": "synthetic",
+      "model_type": "linear_3_chamber",
+      "area_cm2": {
+        "W1": 150.0,
+        "W2": 150.0,
+        "W3": 150.0
+      },
+      "G12_cm2_s": 4.1213,
+      "G23_cm2_s": 2.4117,
+      "calibration_runs": [
+        "CAL-VALVE-B-1",
+        "CAL-VALVE-B-2"
+      ],
+      "validation_runs": [],
+      "training_rmse_cm": 0.1185,
+      "validation_rmse_cm": null,
+      "identifiable": true,
+      "created_at_utc": "2026-12-06T10:47:06.818435+00:00",
+      "diagnostics": {
+        "jacobian_singular_values": [
+          10.6082,
+          7.5062
+        ],
+        "condition_number": 1.413,
+        "multistart_g12_spread": 0.0,
+        "multistart_g23_spread": 0.0
+      }
+    }
+  },
+  "total_held_out_runs": 32,
+  "event_detection_accuracy": {
+    "B0_fixed_threshold": {
+      "correct": 32,
+      "total": 32,
+      "accuracy": 1.0
+    },
+    "B1_isolation_forest": {
+      "correct": 30,
+      "total": 32,
+      "accuracy": 0.9375
+    },
+    "B2_physics_fixed_G": {
+      "correct": 31,
+      "total": 32,
+      "accuracy": 0.9688
+    },
+    "B3_physics_recalibrated_G": {
+      "correct": 31,
+      "total": 32,
+      "accuracy": 0.9688
+    }
+  },
+  "B4_evidence_corroboration": {
+    "s01_corroborated": 4,
+    "s01_total": 4
+  },
+  "volume_estimation": {
+    "w1_mae_ml": 37.25,
+    "count": 12
+  }
+}

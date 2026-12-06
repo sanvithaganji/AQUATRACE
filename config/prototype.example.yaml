@@ -1,0 +1,37 @@
+schema_version: "1.0"
+prototype_id: AQUATRACE-01
+mode: simulation
+sampling_interval_s: 1.0
+
+chambers:
+  W1:
+    area_cm2: 150.0        # ILLUSTRATIVE: replace with measured area after hardware assembly
+    sensor_datum_cm: 33.0  # ILLUSTRATIVE: sensor reference plane above vessel floor
+    max_safe_level_cm: 27.0
+    min_safe_level_cm: 2.0
+  W2:
+    area_cm2: 150.0
+    sensor_datum_cm: 33.0
+    max_safe_level_cm: 27.0
+    min_safe_level_cm: 2.0
+  W3:
+    area_cm2: 150.0
+    sensor_datum_cm: 33.0
+    max_safe_level_cm: 27.0
+    min_safe_level_cm: 2.0
+
+hydraulics:
+  model: linear
+  G12_cm2_s: 12.0       # SIMULATION default, not calibrated physical values
+  G23_cm2_s: 7.0
+  external_recharge_ml_s: 0.0
+
+sensors:
+  ultrasonic_min_distance_cm: 2.0
+  optical_float_offset_cm: 0.0   # ILLUSTRATIVE: must be measured when float is assembled
+  sample_sequentially: true
+  max_jump_rate_cm_s: 3.0
+
+system:
+  accept_modes: [simulation, replay, live_wifi, live_usb]
+  database_url: sqlite:///server/aquatrace.db

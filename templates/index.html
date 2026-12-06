@@ -1,868 +1,356 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Groundwater Fingerprint — IoT Intelligence Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQUATRACE — Three-Chamber Hydraulic Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-base: #090d16;
-      --bg-surface: #101726;
-      --bg-card: #151f33;
-      --bg-card-hover: #1c2a44;
-      --border-subtle: #1e293b;
-      --border-bright: #334155;
-      
-      --accent-cyan: #06b6d4;
-      --accent-blue: #3b82f6;
-      --risk-green: #10b981;
-      --risk-yellow: #f59e0b;
-      --risk-red: #ef4444;
-      --risk-critical: #dc2626;
-
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      --bg: #090d16;
+      --surface: #111827;
+      --card: #162033;
+      --border: #25334d;
+      --cyan: #06b6d4;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Outfit', sans-serif;
-      background-color: var(--bg-base);
-      color: var(--text-main);
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
     }
-
-    /* Ambient glow backgrounds */
-    .ambient-glow {
-      position: fixed;
-      top: -200px;
-      right: -200px;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, rgba(9, 13, 22, 0) 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .ambient-glow-2 {
-      position: fixed;
-      bottom: -200px;
-      left: -200px;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(9, 13, 22, 0) 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
     header {
-      position: relative;
-      z-index: 10;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(16, 23, 38, 0.85);
-      backdrop-filter: blur(12px);
-      padding: 1.25rem 2.5rem;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 1rem;
+      padding: 1rem 2rem;
+      background: rgba(17, 24, 39, 0.92);
+      border-bottom: 1px solid var(--border);
     }
-
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #06b6d4, #2563eb);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
-    }
-
-    .brand-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(to right, #ffffff, #93c5fd);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-subtitle {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    .header-pills {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .pill {
+    .brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .badge {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.75rem;
-      padding: 0.35rem 0.85rem;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-bright);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
     }
-
-    .pill-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--risk-green);
-      box-shadow: 0 0 10px var(--risk-green);
+    .badge.sim { border-color: var(--amber); color: var(--amber); }
+    .badge.replay { border-color: var(--cyan); color: var(--cyan); }
+    .badge.live { border-color: var(--green); color: var(--green); }
+    main { max-width: 1320px; margin: 0 auto; padding: 1.5rem 2rem 3rem; display: grid; gap: 1.25rem; }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem;
     }
-
-    main {
-      position: relative;
-      z-index: 10;
-      flex: 1;
-      padding: 2rem 2.5rem;
-      max-width: 1500px;
-      margin: 0 auto;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 1.75rem;
+    select, input, button {
+      font-family: inherit; font-size: 0.9rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); padding: 0.45rem 0.75rem;
     }
-
-    /* Top Decision Alert Banner */
-    .decision-banner {
-      border-radius: 16px;
-      padding: 1.25rem 1.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5rem;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      background: linear-gradient(90deg, rgba(239, 68, 68, 0.12) 0%, rgba(21, 31, 51, 0.8) 100%);
-      transition: all 0.3s ease;
+    button { cursor: pointer; font-weight: 600; transition: opacity 0.15s; }
+    button:hover { opacity: 0.88; }
+    button.primary { background: var(--blue); border-color: var(--blue); }
+    button.accent { background: var(--cyan); color: #04131c; border-color: var(--cyan); }
+    button.warn { background: var(--amber); color: #1a1002; border-color: var(--amber); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem;
     }
-
-    .decision-left {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
+    .card h2 { font-size: 0.95rem; color: var(--muted); font-weight: 600; margin-bottom: 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 1.55rem; font-weight: 600; }
+    .kv { display: flex; justify-content: space-between; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.88rem; }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .chart-wrap { position: relative; height: 320px; }
+    .disclaimer {
+      font-size: 0.78rem; color: var(--amber); background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 0.65rem 0.9rem;
     }
-
-    .decision-badge-icon {
-      font-size: 2.2rem;
-    }
-
-    .decision-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      margin-bottom: 0.25rem;
-    }
-
-    .decision-desc {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .priority-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 0.5rem 1.25rem;
-      border-radius: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: var(--risk-red);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
-      white-space: nowrap;
-    }
-
-    /* Grid layout */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 1.75rem;
-    }
-
-    @media (max-width: 1024px) {
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Risk Score Gauge Card */
-    .risk-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 2rem 1.75rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .risk-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
-    }
-
-    .card-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 1.5rem;
-    }
-
-    /* Circular SVG Gauge */
-    .gauge-wrapper {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      margin-bottom: 1.5rem;
-    }
-
-    .gauge-svg {
-      transform: rotate(-90deg);
-      width: 100%;
-      height: 100%;
-    }
-
-    .gauge-bg {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.06);
-      stroke-width: 14;
-    }
-
-    .gauge-progress {
-      fill: none;
-      stroke: var(--risk-red);
-      stroke-width: 14;
-      stroke-linecap: round;
-      stroke-dasharray: 565;
-      stroke-dashoffset: 80;
-      transition: stroke-dashoffset 0.8s ease, stroke 0.5s ease;
-    }
-
-    .gauge-center-content {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .gauge-value {
-      font-size: 4rem;
-      font-weight: 800;
-      font-family: 'Outfit', sans-serif;
-      line-height: 1;
-      letter-spacing: -0.04em;
-    }
-
-    .gauge-max {
-      font-size: 0.85rem;
-      color: var(--text-dim);
-      font-family: 'JetBrains Mono', monospace;
-      margin-top: 0.25rem;
-    }
-
-    .gauge-status-pill {
-      margin-top: 0.5rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #fff;
-      padding: 0.35rem 1rem;
-      border-radius: 9999px;
-      background: rgba(239, 68, 68, 0.2);
-      border: 1px solid var(--risk-red);
-    }
-
-    /* Sub-Anomaly Metrics Cards */
-    .submetrics-list {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      margin-top: 1.25rem;
-    }
-
-    .submetric-row {
-      background: rgba(16, 23, 38, 0.6);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 0.75rem 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .submetric-name {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .submetric-badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.25rem 0.65rem;
-      border-radius: 6px;
-    }
-
-    .badge-normal {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--risk-green);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .badge-high {
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--risk-red);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
-    .badge-medium {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--risk-yellow);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-
-    /* Chart & Control Container */
-    .main-content-column {
-      display: flex;
-      flex-direction: column;
-      gap: 1.75rem;
-    }
-
-    .chart-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 1.75rem;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .chart-title-area h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 0.2rem;
-    }
-
-    .chart-title-area p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .chart-canvas-container {
-      position: relative;
-      height: 320px;
-      width: 100%;
-    }
-
-    /* Quick Demo Bar (Competition Feature) */
-    .demo-bar-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 1.5rem 1.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .demo-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      color: #93c5fd;
-    }
-
-    .scenario-buttons {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-    }
-
-    @media (max-width: 768px) {
-      .scenario-buttons {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .btn-scenario {
-      border: none;
-      border-radius: 12px;
-      padding: 1rem 1.25rem;
-      cursor: pointer;
-      text-align: left;
-      font-family: 'Outfit', sans-serif;
-      transition: all 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .btn-scenario:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-    }
-
-    .btn-scenario-normal {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    .btn-scenario-normal:hover {
-      background: rgba(16, 185, 129, 0.2);
-    }
-    .btn-scenario-normal .btn-title { color: var(--risk-green); }
-
-    .btn-scenario-excessive {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-    .btn-scenario-excessive:hover {
-      background: rgba(239, 68, 68, 0.2);
-    }
-    .btn-scenario-excessive .btn-title { color: var(--risk-red); }
-
-    .btn-scenario-unregistered {
-      background: rgba(220, 38, 38, 0.15);
-      border: 1px solid rgba(220, 38, 38, 0.4);
-    }
-    .btn-scenario-unregistered:hover {
-      background: rgba(220, 38, 38, 0.25);
-    }
-    .btn-scenario-unregistered .btn-title { color: #fca5a5; }
-
-    .btn-title {
-      font-weight: 700;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .btn-desc {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-
-    /* Live hardware telemetry summary */
-    .hw-meta-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-      margin-top: 0.5rem;
-    }
-
-    @media (max-width: 900px) {
-      .hw-meta-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .hw-item {
-      background: rgba(16, 23, 38, 0.6);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
-    }
-
-    .hw-label {
-      font-size: 0.75rem;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      margin-bottom: 0.25rem;
-    }
-
-    .hw-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 1.25rem 2.5rem;
-      font-size: 0.82rem;
-      color: var(--text-dim);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-surface);
-      margin-top: auto;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; }
   </style>
 </head>
 <body>
-  <div class="ambient-glow"></div>
-  <div class="ambient-glow-2"></div>
-
-  <!-- Header -->
   <header>
     <div class="brand">
-      <div class="brand-icon">💧</div>
-      <div>
-        <div class="brand-title">GROUNDWATER FINGERPRINT</div>
-        <div class="brand-subtitle">Extraction-Aware IoT Intelligence & Urban Aquifer Protection</div>
-      </div>
+      <h1>AQUATRACE — Three-Chamber Hydraulic Triage</h1>
+      <p>Site-Calibrated Physics, Competing Hypotheses, Mass-Balance Volume &amp; Evidence Verification</p>
     </div>
-    <div class="header-pills">
-      <div class="pill">
-        <span class="pill-dot" id="node-online-dot"></span>
-        <span id="node-status-text">ESP32-S3 Node Connected</span>
-      </div>
-      <div class="pill">
-        <span>Sampling: 1 Hz</span>
-      </div>
-      <div class="pill">
-        <span>ML Core: Active</span>
-      </div>
+    <div class="badges">
+      <span id="sourceBadge" class="badge sim">SIMULATION MODE</span>
+      <span id="calBadge" class="badge">CAL: n/a</span>
+      <span id="runBadge" class="badge">RUN: n/a</span>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main>
-    <!-- Decision Support Banner -->
-    <div class="decision-banner" id="decision-banner">
-      <div class="decision-left">
-        <div class="decision-badge-icon" id="decision-icon">⚠️</div>
-        <div>
-          <div class="decision-title" id="decision-title">SUSPECTED EXCESSIVE EXTRACTION</div>
-          <div class="decision-desc" id="decision-desc">
-            Aquifer drawdown exceeded baseline envelope by 3.4x with prolonged recovery delay. Physical inspection recommended.
-          </div>
-        </div>
-      </div>
-      <div class="priority-tag" id="priority-tag">PRIORITY: HIGH</div>
+    <div class="disclaimer">
+      <strong>Provenance Notice:</strong> Synthetic simulation results demonstrate software integration and physics logic only — they are <strong>not</strong> measured hardware performance. Hydraulic conclusions, physical cause verification, and demonstration permit checks are reported separately.
     </div>
 
-    <!-- Main Grid -->
-    <div class="dashboard-grid">
-      <!-- Left Column: Risk Gauge & Hydrogeological Factors -->
-      <div class="risk-card">
-        <div class="card-label">Aquifer Extraction Risk Score</div>
-        
-        <!-- Circular Radial Gauge -->
-        <div class="gauge-wrapper">
-          <svg class="gauge-svg" viewBox="0 0 200 200">
-            <circle class="gauge-bg" cx="100" cy="100" r="90"></circle>
-            <circle class="gauge-progress" id="gauge-circle" cx="100" cy="100" r="90"></circle>
-          </svg>
-          <div class="gauge-center-content">
-            <div class="gauge-value" id="risk-score-value">87</div>
-            <div class="gauge-max">/ 100</div>
-            <div class="gauge-status-pill" id="risk-status-pill">🔴 ABNORMAL</div>
-          </div>
-        </div>
+    <div class="controls">
+      <label>Scenario:
+        <select id="scenarioSelect">
+          <option value="S01">S01 — Known W1 Pumping (current ON)</option>
+          <option value="S02">S02 — Unknown W1 Withdrawal (no current)</option>
+          <option value="S03">S03 — W3 Background Drain</option>
+          <option value="S04">S04 — Mixed W1 + W3</option>
+          <option value="S00">S00 — Normal Stable</option>
+          <option value="S05">S05 — Valve Changed (VALVE-B)</option>
+          <option value="S06">S06 — W1 Ultrasonic Spike</option>
+          <option value="S07">S07 — W1 Ultrasonic Stuck</option>
+          <option value="S08">S08 — W2 Dropout</option>
+          <option value="S11">S11 — Matched Pump vs Leak</option>
+          <option value="S13">S13 — Optical Disagreement</option>
+        </select>
+      </label>
+      <button class="primary" onclick="runScenario()">Run Simulated Scenario</button>
+      <label>Valve Config:
+        <select id="configSelect">
+          <option value="VALVE-A">VALVE-A</option>
+          <option value="VALVE-B">VALVE-B</option>
+        </select>
+      </label>
+      <button class="accent" onclick="runCalibration()">Calibrate G12 / G23</button>
+      <button onclick="replayLastRun()">Replay Active Run</button>
+      <button class="warn" onclick="resetDemo()">Reset View</button>
+    </div>
 
-        <!-- Breakdown list -->
-        <div class="submetrics-list">
-          <div class="submetric-row">
-            <span class="submetric-name">Drawdown Anomaly</span>
-            <span class="submetric-badge badge-high" id="badge-drawdown">HIGH (4.8 cm)</span>
-          </div>
-          <div class="submetric-row">
-            <span class="submetric-name">Recovery Anomaly</span>
-            <span class="submetric-badge badge-high" id="badge-recovery">SLOW (68.4s)</span>
-          </div>
-          <div class="submetric-row">
-            <span class="submetric-name">Activity Mismatch</span>
-            <span class="submetric-badge badge-normal" id="badge-activity">PERMITTED</span>
-          </div>
-          <div class="submetric-row">
-            <span class="submetric-name">Historical Drift / Deficit</span>
-            <span class="submetric-badge badge-medium" id="badge-drift">ELEVATED (0.4 cm)</span>
-          </div>
-        </div>
+    <div class="grid-3">
+      <div class="card">
+        <h2>Hydraulic Conclusion</h2>
+        <div id="hydraulicClass" class="metric-val">n/a</div>
+        <div class="kv"><span>Status</span><span id="decisionStatus" class="mono">n/a</span></div>
+        <div class="kv"><span>Sensor Quality</span><span id="sensorQuality" class="mono">n/a</span></div>
+        <div class="kv"><span>Reason Codes</span><span id="reasonCodes" class="mono">n/a</span></div>
       </div>
 
-      <!-- Right Column: Chart, Scenarios, Hardware Telemetry -->
-      <div class="main-content-column">
-        <!-- Live Chart -->
-        <div class="chart-card">
-          <div class="chart-header">
-            <div class="chart-title-area">
-              <h3>Live Aquifer Dynamics — Drawdown & Recovery Trajectory</h3>
-              <p>HC-SR04 continuous water column tracking vs. trained site baseline</p>
-            </div>
-            <div class="pill">
-              <span id="chart-state-badge">STATE: RECOVERY</span>
-            </div>
-          </div>
-
-          <div class="chart-canvas-container">
-            <canvas id="aquiferChart"></canvas>
-          </div>
-
-          <!-- Hardware Telemetry Pills -->
-          <div class="hw-meta-grid">
-            <div class="hw-item">
-              <div class="hw-label">Current Water Level</div>
-              <div class="hw-value" id="val-water-level">21.8 cm</div>
-            </div>
-            <div class="hw-item">
-              <div class="hw-label">Site Baseline Envelope</div>
-              <div class="hw-value" id="val-baseline">26.0 cm</div>
-            </div>
-            <div class="hw-item">
-              <div class="hw-label">HC-SR04 Distance</div>
-              <div class="hw-value" id="val-distance">16.2 cm</div>
-            </div>
-            <div class="hw-item">
-              <div class="hw-label">Pump Relay State</div>
-              <div class="hw-value" id="val-pump-state" style="color: #ef4444;">ACTIVE (ON)</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 1-Click Interactive Demo Buttons for Competition Presentation -->
-        <div class="demo-bar-card">
-          <div class="demo-title">
-            <span>⚡ Competition Live Scenarios — 1-Click Demonstration</span>
-          </div>
-          <div class="scenario-buttons">
-            <button class="btn-scenario btn-scenario-normal" onclick="triggerScenario('normal')">
-              <div class="btn-title">🟢 Scenario 1 — Normal</div>
-              <div class="btn-desc">Brief permitted pumping. Drawdown normal, quick recharge. <strong>Risk: ~20/100</strong></div>
-            </button>
-            <button class="btn-scenario btn-scenario-excessive" onclick="triggerScenario('excessive')">
-              <div class="btn-title">🔴 Scenario 2 — Excessive</div>
-              <div class="btn-desc">Long pump run, deep drawdown, delayed recovery. <strong>Risk: ~85/100</strong></div>
-            </button>
-            <button class="btn-scenario btn-scenario-unregistered" onclick="triggerScenario('unregistered')">
-              <div class="btn-title">🚨 Scenario 3 — Unregistered</div>
-              <div class="btn-desc">Extraction outside registered permit schedule. <strong>Risk: ~88-94/100</strong></div>
-            </button>
-          </div>
-        </div>
+      <div class="card">
+        <h2>Physical Cause Verification</h2>
+        <div id="causeVer" class="metric-val">n/a</div>
+        <div class="kv"><span>Before Evidence</span><span id="beforeEv" class="mono">n/a</span></div>
+        <div class="kv"><span>Optical W1</span><span id="optState" class="mono">n/a</span></div>
+        <div class="kv"><span>Next Recommended</span><span id="recEv" class="mono">n/a</span></div>
       </div>
+
+      <div class="card">
+        <h2>Withdrawal &amp; Demo Permit</h2>
+        <div id="volW1" class="metric-val">n/a</div>
+        <div class="kv"><span>W3 Background Est.</span><span id="volW3" class="mono">n/a</span></div>
+        <div class="kv"><span>Total Storage Loss</span><span id="volTotal" class="mono">n/a</span></div>
+        <div class="kv"><span>Demo Permit Check</span><span id="permitConclusion" class="mono">n/a</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Three-Chamber Hydrograph (W1, W2, W3 + W1 Optical)</h2>
+      <div class="chart-wrap">
+        <canvas id="hydroChart"></canvas>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Competing Hydraulic Hypotheses</h2>
+        <table>
+          <thead><tr><th>Rank</th><th>Hypothesis</th><th>Rel. Fit Score (not prob.)</th><th>RMSE (cm)</th><th>Est. Q (mL/s)</th></tr></thead>
+          <tbody id="hypBody"><tr><td colspan="5">No run analyzed yet.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Add Independent Evidence &amp; Post-Hoc Truth</h2>
+        <div style="display:flex; gap:0.5rem; margin-bottom:0.8rem; flex-wrap:wrap;">
+          <input id="manualOutletInput" type="number" step="1" placeholder="Measured W1 outlet (mL)" />
+          <button class="accent" onclick="submitEvidence()">Submit Scale Measurement</button>
+        </div>
+        <div class="kv"><span>Post-Hoc True Scenario</span><span id="truthScenario" class="mono">n/a</span></div>
+        <div class="kv"><span>Post-Hoc True W1 Volume</span><span id="truthW1Vol" class="mono">n/a</span></div>
+        <div class="kv"><span>Post-Hoc True G12 / G23</span><span id="truthG" class="mono">n/a</span></div>
+        <div class="kv"><span>Active Calibrated G12 / G23</span><span id="calG" class="mono">n/a</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Baseline Benchmark (B0–B4)</h2>
+      <div id="benchArea" class="mono" style="font-size:0.84rem;">Run `python benchmark.py` or click <button onclick="loadMetrics()">Refresh Metrics</button></div>
     </div>
   </main>
 
-  <footer>
-    <div>Groundwater Fingerprint — Low-cost IoT Groundwater Intelligence Model (ESP32-S3 + HC-SR04)</div>
-    <div>Dual ML Architecture: PyTorch LSTM Autoencoder + Isolation Forest + Hydrogeological Calibration</div>
-  </footer>
-
   <script>
-    // Initialize Chart.js
-    const ctx = document.getElementById('aquiferChart').getContext('2d');
-    const chart = new Chart(ctx, {
+    let currentEventId = null;
+    let currentRunId = null;
+    const ctx = document.getElementById('hydroChart').getContext('2d');
+    const hydroChart = new Chart(ctx, {
       type: 'line',
       data: {
         labels: [],
         datasets: [
-          {
-            label: 'Water Level (cm)',
-            borderColor: '#06b6d4',
-            backgroundColor: 'rgba(6, 182, 212, 0.1)',
-            borderWidth: 3,
-            fill: true,
-            tension: 0.35,
-            pointRadius: 1,
-            data: []
-          },
-          {
-            label: 'Baseline Fingerprint',
-            borderColor: 'rgba(255, 255, 255, 0.3)',
-            borderDash: [5, 5],
-            borderWidth: 1.5,
-            pointRadius: 0,
-            fill: false,
-            data: []
-          }
+          { label: 'W1 Level (cm)', data: [], borderColor: '#ef4444', tension: 0.2, pointRadius: 0 },
+          { label: 'W2 Level (cm)', data: [], borderColor: '#06b6d4', tension: 0.2, pointRadius: 0 },
+          { label: 'W3 Level (cm)', data: [], borderColor: '#10b981', tension: 0.2, pointRadius: 0 },
+          { label: 'W1 Optical (cm)', data: [], borderColor: '#f59e0b', borderDash: [4, 4], tension: 0.2, pointRadius: 0 }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 600 },
         scales: {
-          x: {
-            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-            ticks: { color: '#64748b', font: { family: 'JetBrains Mono' } },
-            title: { display: true, text: 'Time (seconds)', color: '#64748b' }
-          },
-          y: {
-            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-            ticks: { color: '#64748b', font: { family: 'JetBrains Mono' } },
-            title: { display: true, text: 'Water Level (cm)', color: '#64748b' },
-            suggestedMin: 10,
-            suggestedMax: 30
-          }
+          x: { title: { display: true, text: 'Time (s)', color: '#94a3b8' }, ticks: { color: '#94a3b8' } },
+          y: { title: { display: true, text: 'Water Level (cm)', color: '#94a3b8' }, ticks: { color: '#94a3b8' } }
         },
-        plugins: {
-          legend: {
-            labels: { color: '#94a3b8', font: { family: 'Outfit' } }
-          }
-        }
+        plugins: { legend: { labels: { color: '#f8fafc' } } }
       }
     });
 
-    // Update Radial Gauge Circle
-    function updateGauge(score, color) {
-      const circle = document.getElementById('gauge-circle');
-      const maxCircumference = 2 * Math.PI * 90; // ~565.48
-      const offset = maxCircumference * (1 - score / 100);
-      circle.style.strokeDashoffset = offset;
-      circle.style.stroke = color;
-
-      document.getElementById('risk-score-value').innerText = score;
-      document.getElementById('risk-score-value').style.color = color;
+    function updateSourceBadge(mode) {
+      const b = document.getElementById('sourceBadge');
+      b.className = 'badge';
+      if (mode === 'replay') { b.classList.add('replay'); b.textContent = 'REPLAY'; }
+      else if (mode === 'esp32_wifi' || mode === 'live_wifi') { b.classList.add('live'); b.textContent = 'LIVE — ESP32 WI-FI'; }
+      else if (mode === 'esp32_usb' || mode === 'live_usb') { b.classList.add('live'); b.textContent = 'LIVE — ESP32 USB'; }
+      else { b.classList.add('sim'); b.textContent = 'SIMULATION MODE'; }
     }
 
-    // Trigger Scenario Demo
-    async function triggerScenario(name) {
-      try {
-        const res = await fetch(`/api/simulate_scenario?scenario=${name}`, { method: 'POST' });
-        const data = await res.json();
-        renderEvaluation(data);
-      } catch (err) {
-        console.error('Scenario fetch failed:', err);
+    function renderAnalysis(data) {
+      currentEventId = data.event_id;
+      currentRunId = data.run_id;
+      updateSourceBadge(data.source_mode || 'simulation');
+      document.getElementById('calBadge').textContent = `CAL: ${data.calibration_id || 'n/a'} (${data.configuration_id || 'n/a'})`;
+      document.getElementById('runBadge').textContent = `RUN: ${data.run_id || 'n/a'}`;
+
+      const h = data.hypothesis || {};
+      const v = data.volume_estimate || {};
+      const ver = data.verification || {};
+      const p = data.permit_check || {};
+
+      document.getElementById('hydraulicClass').textContent = h.hydraulic_class || 'n/a';
+      document.getElementById('decisionStatus').textContent = ver.decision_status || h.decision_status || 'n/a';
+      document.getElementById('sensorQuality').textContent = h.sensor_quality || 'n/a';
+      document.getElementById('reasonCodes').textContent = (h.reason_codes || []).join(', ') || 'n/a';
+
+      document.getElementById('causeVer').textContent = ver.after_evidence_cause || 'n/a';
+      document.getElementById('beforeEv').textContent = ver.before_evidence_cause || 'n/a';
+      document.getElementById('optState').textContent = (ver.evidence_summary || {}).w1_optical_state || 'n/a';
+      document.getElementById('recEv').textContent = ver.recommended_next_evidence || 'none';
+
+      document.getElementById('volW1').textContent = v.w1_volume_ml !== undefined ? `${v.w1_volume_ml} ± ${v.w1_uncertainty_ml} mL (${v.reliability_status})` : 'n/a';
+      document.getElementById('volW3').textContent = v.w3_volume_ml !== undefined ? `${v.w3_volume_ml} mL` : 'n/a';
+      document.getElementById('volTotal').textContent = v.total_storage_loss_ml !== undefined ? `${v.total_storage_loss_ml} mL` : 'n/a';
+      document.getElementById('permitConclusion').textContent = p.conclusion || 'n/a';
+
+      const tbody = document.getElementById('hypBody');
+      tbody.innerHTML = (h.hypotheses || []).map(item =>
+        `<tr><td>#${item.rank}</td><td class="mono">${item.id}</td><td class="mono">${item.fit_score}</td><td class="mono">${item.rmse_cm ?? 'n/a'}</td><td class="mono">L=${item.estimated_ql_ml_s ?? 0}, B=${item.estimated_qb_ml_s ?? 0}</td></tr>`
+      ).join('') || '<tr><td colspan="5">n/a</td></tr>';
+
+      const s = data.series || {};
+      hydroChart.data.labels = s.time_s || [];
+      hydroChart.data.datasets[0].data = s.h1_cm || [];
+      hydroChart.data.datasets[1].data = s.h2_cm || [];
+      hydroChart.data.datasets[2].data = s.h3_cm || [];
+      hydroChart.data.datasets[3].data = s.h1_optical_cm || [];
+      hydroChart.update();
+
+      const t = data.evaluation_truth_post_hoc;
+      if (t) {
+        document.getElementById('truthScenario').textContent = `${t.scenario_id} (${t.scenario_truth})`;
+        document.getElementById('truthW1Vol').textContent = `${t.true_w1_volume_ml} mL`;
+        document.getElementById('truthG').textContent = `${t.true_G12_cm2_s} / ${t.true_G23_cm2_s} cm²/s`;
       }
     }
 
-    // Render ML Evaluation & Charts
-    function renderEvaluation(data) {
-      const risk = data.extraction_risk_score;
-      const priority = data.inspection_priority;
-      const status = data.status;
-      const badgeColor = data.badge_color;
-      const sub = data.sub_scores;
-
-      // Update Gauge
-      updateGauge(risk, badgeColor);
-      document.getElementById('risk-status-pill').innerText = `${priority}: ${status}`;
-      document.getElementById('risk-status-pill').style.borderColor = badgeColor;
-      document.getElementById('risk-status-pill').style.background = `${badgeColor}22`;
-      document.getElementById('risk-status-pill').style.color = badgeColor;
-
-      // Update Decision Banner
-      const banner = document.getElementById('decision-banner');
-      const pTag = document.getElementById('priority-tag');
-      const dTitle = document.getElementById('decision-title');
-      const dDesc = document.getElementById('decision-desc');
-      const dIcon = document.getElementById('decision-icon');
-
-      pTag.innerText = `PRIORITY: ${priority}`;
-      pTag.style.background = badgeColor;
-      dTitle.innerText = status;
-      dDesc.innerText = data.recommendation;
-
-      if (priority === 'LOW') {
-        dIcon.innerText = '🟢';
-        banner.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-        banner.style.background = 'linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, rgba(21, 31, 51, 0.8) 100%)';
-      } else if (priority === 'MEDIUM') {
-        dIcon.innerText = '🟡';
-        banner.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-        banner.style.background = 'linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, rgba(21, 31, 51, 0.8) 100%)';
-      } else {
-        dIcon.innerText = priority === 'CRITICAL' ? '🚨' : '⚠️';
-        banner.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-        banner.style.background = 'linear-gradient(90deg, rgba(239, 68, 68, 0.14) 0%, rgba(21, 31, 51, 0.8) 100%)';
-      }
-
-      // Sub-metrics
-      if (sub) {
-        setSubmetric('badge-drawdown', `${sub.drawdown_anomaly.level} (${sub.drawdown_anomaly.measured_cm} cm)`, sub.drawdown_anomaly.level);
-        setSubmetric('badge-recovery', `${sub.recovery_anomaly.level} (${sub.recovery_anomaly.duration_sec}s)`, sub.recovery_anomaly.level);
-        setSubmetric('badge-activity', `${sub.activity_mismatch.level}`, sub.activity_mismatch.is_registered ? 'NORMAL' : 'HIGH');
-        setSubmetric('badge-drift', `${sub.historical_pattern.level} (${sub.historical_pattern.residual_deficit_cm} cm)`, sub.historical_pattern.level);
-      }
-
-      // Chart Update
-      if (data.time_series) {
-        chart.data.labels = data.time_series.time_sec.map(t => `${Math.round(t)}s`);
-        chart.data.datasets[0].data = data.time_series.water_level_cm;
-        chart.data.datasets[1].data = Array(data.time_series.time_sec.length).fill(data.time_series.baseline_cm);
-        chart.update();
-
-        const lastIdx = data.time_series.water_level_cm.length - 1;
-        document.getElementById('val-water-level').innerText = `${data.time_series.water_level_cm[lastIdx]} cm`;
-        document.getElementById('val-baseline').innerText = `${data.time_series.baseline_cm} cm`;
-        document.getElementById('val-distance').innerText = `${data.time_series.sensor_distance_cm[lastIdx]} cm`;
-        
-        const isPumpOn = data.time_series.pump_state.some(p => p === 1);
-        document.getElementById('val-pump-state').innerText = isPumpOn ? 'CYCLE OBSERVED' : 'STANDBY';
-        document.getElementById('chart-state-badge').innerText = `SCENARIO: ${data.scenario_name.toUpperCase()}`;
-      }
+    async function runScenario() {
+      const sc = document.getElementById('scenarioSelect').value;
+      const cfg = document.getElementById('configSelect').value;
+      const res = await fetch('/api/simulate_scenario', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario: sc, config_id: cfg })
+      });
+      const data = await res.json();
+      renderAnalysis(data);
     }
 
-    function setSubmetric(id, text, level) {
-      const el = document.getElementById(id);
-      el.innerText = text;
-      el.className = 'submetric-badge ' + (
-        level.includes('NORMAL') || level.includes('ALIGNED') || level.includes('STABLE') ? 'badge-normal' :
-        (level.includes('MEDIUM') || level.includes('SLOW') || level.includes('ELEVATED') ? 'badge-medium' : 'badge-high')
-      );
+    async function runCalibration() {
+      const cfg = document.getElementById('configSelect').value;
+      const res = await fetch('/api/calibrate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ configuration_id: cfg })
+      });
+      const cal = await res.json();
+      document.getElementById('calBadge').textContent = `CAL: ${cal.calibration_id} (${cal.configuration_id})`;
+      document.getElementById('calG').textContent = `${cal.G12_cm2_s} / ${cal.G23_cm2_s} cm²/s (val RMSE=${cal.validation_rmse_cm} cm, id=${cal.identifiable})`;
     }
 
-    // Auto-load Scenario 2 (Excessive) initially as proof of concept
-    window.addEventListener('DOMContentLoaded', () => {
-      triggerScenario('excessive');
-      
-      // Poll background status every 2 seconds
-      setInterval(async () => {
-        try {
-          const res = await fetch('/api/status');
-          const data = await res.json();
-          if (data.node_info && data.node_info.online) {
-            document.getElementById('node-online-dot').style.background = '#10b981';
-            document.getElementById('node-status-text').innerText = `ESP32-S3 (${data.node_info.node_id}) LIVE`;
-          }
-        } catch (e) {}
-      }, 2000);
-    });
+    async function submitEvidence() {
+      if (!currentEventId) return;
+      const val = parseFloat(document.getElementById('manualOutletInput').value);
+      if (Number.isNaN(val)) return;
+      const res = await fetch(`/api/events/${currentEventId}/evidence`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ measured_outlet_volume_ml: val, source: 'manual_scale' })
+      });
+      const data = await res.json();
+      renderAnalysis(data);
+    }
+
+    async function replayLastRun() {
+      if (!currentRunId) return;
+      const res = await fetch('/api/replay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ run_id: currentRunId })
+      });
+      const data = await res.json();
+      renderAnalysis(data);
+    }
+
+    async function loadMetrics() {
+      const res = await fetch('/api/metrics');
+      const data = await res.json();
+      document.getElementById('benchArea').textContent = JSON.stringify(data.event_detection_accuracy || data, null, 2);
+    }
+
+    function resetDemo() {
+      currentEventId = null;
+      currentRunId = null;
+      hydroChart.data.labels = [];
+      hydroChart.data.datasets.forEach(d => d.data = []);
+      hydroChart.update();
+    }
+
+    (async function init() {
+      const res = await fetch('/api/status');
+      const st = await res.json();
+      updateSourceBadge(st.mode);
+      if (st.calibration) {
+        document.getElementById('calBadge').textContent = `CAL: ${st.calibration.calibration_id} (${st.calibration.configuration_id})`;
+        document.getElementById('calG').textContent = `${st.calibration.G12_cm2_s} / ${st.calibration.G23_cm2_s} cm²/s`;
+      }
+      if (st.last_analysis) renderAnalysis(st.last_analysis);
+      loadMetrics();
+    })();
   </script>
 </body>
 </html>
