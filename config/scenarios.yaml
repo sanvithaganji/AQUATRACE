@@ -1,0 +1,33 @@
+schema_version: "1.0"
+description: "Illustrative simulation scenario parameter ranges for AQUATRACE three-chamber prototype."
+
+configurations:
+  VALVE-A:
+    valve_12_setting: "medium"
+    valve_23_setting: "medium"
+    g12_range_cm2_s: [10.0, 14.0]
+    g23_range_cm2_s: [5.5, 8.5]
+  VALVE-B:
+    valve_12_setting: "restricted"
+    valve_23_setting: "low"
+    g12_range_cm2_s: [3.0, 5.5]
+    g23_range_cm2_s: [1.5, 3.5]
+
+chamber_ranges:
+  area_cm2: [140.0, 160.0]
+  initial_level_cm: [18.0, 24.0]
+
+withdrawal_ranges:
+  local_q_ml_s: [10.0, 28.0]
+  background_q_ml_s: [6.0, 20.0]
+  duration_s: [20.0, 75.0]
+  sub_noise_q_ml_s: [1.5, 3.5]
+  sub_noise_duration_s: [6.0, 12.0]
+
+sensor_noise:
+  ultrasonic_noise_std_cm: [0.08, 0.22]
+  optical_noise_std_cm: [0.05, 0.15]
+  optical_bias_cm: [-0.25, 0.25]
+  current_idle_a: [0.01, 0.04]
+  current_active_a: [0.35, 0.55]
+  sample_jitter_s: 0.05

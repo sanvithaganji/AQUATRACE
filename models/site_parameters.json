@@ -1,0 +1,33 @@
+{
+  "calibration_id": "CAL-SIM-VALVE-A-6053",
+  "configuration_id": "VALVE-A",
+  "source": "synthetic",
+  "model_type": "linear_3_chamber",
+  "area_cm2": {
+    "W1": 150.0,
+    "W2": 150.0,
+    "W3": 150.0
+  },
+  "G12_cm2_s": 11.9114,
+  "G23_cm2_s": 6.7499,
+  "calibration_runs": [
+    "CAL-VALVE-A-1",
+    "CAL-VALVE-A-2"
+  ],
+  "validation_runs": [
+    "VAL-VALVE-A-1"
+  ],
+  "training_rmse_cm": 0.1329,
+  "validation_rmse_cm": 0.1389,
+  "identifiable": true,
+  "created_at_utc": "2026-12-06T11:21:01.026563+00:00",
+  "diagnostics": {
+    "jacobian_singular_values": [
+      7.4504,
+      6.032
+    ],
+    "condition_number": 1.235,
+    "multistart_g12_spread": 0.4857,
+    "multistart_g23_spread": 0.1608
+  }
+}
